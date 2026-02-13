@@ -1,4 +1,16 @@
 services:
+  redis:
+    image: redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      timeout: 10s
+      retries: 10
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+
   rabbit:
     image: rabbitmq:4-management
     hostname: rabbitmq
@@ -46,7 +58,7 @@ services:
       service: microservice-db-config
 
   configserver:
-    image: "rakeshrout/configserver:v8"
+    image: "rakeshrout/configserver:v9"
     container_name: configserver-ms
     ports:
       - "8071:8071"
@@ -64,7 +76,7 @@ services:
       service: microservice-base-config
 
   eurekaserver:
-    image: "rakeshrout/eurekaserver:v8"
+    image: "rakeshrout/eurekaserver:v9"
     container_name: eurekaserver-ms
     ports:
       - "8070:8070"
@@ -79,7 +91,7 @@ services:
       service: microservice-configserver-config
 
   accounts:
-    image: "rakeshrout/accounts:v8"
+    image: "rakeshrout/accounts:v9"
     container_name: accounts-ms
     ports:
       - "8080:8080"
@@ -99,7 +111,7 @@ services:
       SPRING_DATASOURCE_URL: "jdbc:mysql://accountsdb:3306/accountsdb"
 
   loans:
-    image: "rakeshrout/loans:v8"
+    image: "rakeshrout/loans:v9"
     container_name: loans-ms
     ports:
       - "8081:8081"
@@ -119,7 +131,7 @@ services:
       SPRING_DATASOURCE_URL: "jdbc:mysql://loansdb:3306/loansdb"
 
   cards:
-    image: "rakeshrout/cards:v8"
+    image: "rakeshrout/cards:v9"
     container_name: cards-ms
     ports:
       - 8082:8082
@@ -139,7 +151,7 @@ services:
       SPRING_DATASOURCE_URL: "jdbc:mysql://cardsdb:3306/cardsdb"
 
   gatewayserver:
-    image: "rakeshrout/gatewayserver:v8"
+    image: "rakeshrout/gatewayserver:v9"
     container_name: gatewayserver-ms
     ports:
       - 8072:8072
@@ -150,11 +162,17 @@ services:
         condition: service_healthy
       cards:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     extends:
       file: common-config.yml
       service: microservice-eureka-config
     environment:
       SPRING_APPLICATION_NAME: "gatewayserver"
+      SPRING_DATA_REDIS_CONNECT-TIMEOUT: 2s
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_TIMEOUT: 1s
 
 networks:
   gutsbank:

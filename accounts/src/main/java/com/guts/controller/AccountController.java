@@ -139,7 +139,7 @@ public class AccountController {
             responseCode = "200"
     )
     public ResponseEntity<String> getJavaVersion() {
-        return ResponseEntity.ok().body(environment.getProperty("MAVEN_HOME"));
+        return ResponseEntity.ok().body(environment.getProperty("JAVA_HOME"));
     }
 
     @GetMapping("/contact-info")

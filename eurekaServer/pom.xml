@@ -74,7 +74,7 @@
 				<version>3.5.1</version>
 				<configuration>
 					<to>
-						<image>rakeshrout/eurekaserver:v8</image>
+						<image>rakeshrout/eurekaserver:v9</image>
 					</to>
 				</configuration>
 			</plugin>
